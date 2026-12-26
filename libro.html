@@ -145,6 +145,42 @@ dialog.sheet[open]{animation:up .45s cubic-bezier(.2,.9,.3,1)}
 .row button.sw{min-width:118px;padding:0 10px}
 @media(prefers-reduced-motion:reduce){dialog.sheet[open]{animation:none}}
 @media(orientation:landscape) and (max-height:560px){[data-page=book]{grid-template-rows:auto minmax(0,1fr) auto}#hud{grid-column:2;grid-row:1}#stage{grid-row:2/4}#markL,#markR,.dicebar .three,.tray{grid-row:1/3}.nav>button{grid-row:3}#prev{grid-row:3}#next{grid-row:3}}
+
+#hud{flex-wrap:wrap}
+#pasbtn{flex:none;min-height:36px;border-radius:20px;font:700 .72rem Cinzel,serif}
+#warn{order:-1;flex:0 0 100%;display:flex;align-items:center;gap:10px;text-align:left;min-height:42px;padding:5px 12px;border-radius:12px;border:2px solid #ffb52e;background:#3a2503;color:#ffe3a3;animation:warn 1.6s ease-in-out infinite}
+#warn b{font:700 1.3rem Cinzel,serif;flex:none}
+#warn span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.95rem;line-height:1.2}
+@keyframes warn{50%{box-shadow:0 0 16px #ffb52e}}
+#pasform{display:flex;gap:6px;margin:8px 0}
+#pasform input{min-width:0}#ptext{flex:1}#pturns{width:90px}
+#pasform input{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:inherit;font:inherit;font-size:16px;padding:10px;-webkit-user-select:text;user-select:text}
+.pas{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px}
+.pas p{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}.pas small{color:var(--gold);font:700 .7rem Cinzel,serif;display:block}
+.pas button{flex:none;width:40px;height:40px}
+#book{perspective:1800px}
+.cover,.turner{position:absolute;z-index:2;pointer-events:none}
+.cover canvas,.cover i{display:block;width:100%;height:100%}
+.cover::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--sh,0)}
+.turner{transform-style:preserve-3d}
+.strip{position:absolute;top:0;height:100%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.face canvas{display:block;width:100%;height:100%}
+.face.back{transform:rotateY(180deg)}
+.face::after{content:"";position:absolute;inset:0;background:var(--lit,#0000)}
+#dead{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 42%,#4a0707e8,#0a0000fa 72%);animation:fade .6s both}
+#dead .ico{width:130px;height:130px;color:#e9ded0;filter:drop-shadow(0 0 26px #ff1d0c);animation:drop .9s cubic-bezier(.3,1.6,.5,1) both}
+#dead h2{margin:0;font:700 3rem/1.05 Cinzel,serif;color:#ff4a36;letter-spacing:.06em;text-shadow:0 0 24px #ff1d0c,0 4px 0 #000;animation:drop .9s .15s cubic-bezier(.3,1.6,.5,1) both}
+#dead p{margin:0;color:#d9c3b0;font-size:1.15rem}
+#dead button{min-width:230px;position:relative;z-index:1}
+#dead i{position:absolute;top:-30px;width:7px;height:16px;border-radius:50% 50% 60% 60%;background:#b80f0a;animation:drip linear infinite}
+.shake{animation:shake .5s}
+body.ko #book{filter:grayscale(1) brightness(.6)}
+@keyframes fade{from{opacity:0}}
+@keyframes drop{from{transform:translateY(-60px) scale(1.6);opacity:0}}
+@keyframes drip{to{transform:translateY(110dvh)}}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media(prefers-reduced-motion:reduce){#warn,#dead,#dead *,.shake{animation:none}#dead i{display:none}}
 </style>
 </head>
 <body>
@@ -157,7 +193,7 @@ dialog.sheet[open]{animation:up .45s cubic-bezier(.2,.9,.3,1)}
 <main>
  <section class="page" data-page="book">
   <div id="empty"><h2>Sin libro</h2><p id="emptymsg">Elige el PDF desde tu móvil. Se queda guardado en este dispositivo.</p><button class="gold" data-open>Abrir PDF</button></div>
-  <div id="hud"><div id="chips"></div><button id="feat" hidden></button></div>
+  <div id="hud"><button id="warn" hidden></button><div id="chips"></div><button id="pasbtn">📜 Pasivas</button><button id="feat" hidden></button></div>
   <div id="stage"><div id="book"><div class="leaf" id="left"></div><div class="leaf" id="right"></div></div></div>
   <div class="marks"><button id="markL"></button><button id="markR"></button></div>
   <div class="dicebar"><div class="tray"><div id="dice"></div><p id="res" aria-live="polite"></p></div>
@@ -176,6 +212,7 @@ dialog.sheet[open]{animation:up .45s cubic-bezier(.2,.9,.3,1)}
 <dialog id="pick"><h2 id="picktitle"></h2><div class="two" id="pickbtns"></div><p id="pickhelp">Sublevar, Evolucionar y Morder se acumulan. Zombificar necesita Destrucción y la sustituye.</p><div class="col"><button data-close>Listo</button></div></dialog>
 <dialog id="ask"><h2 id="asktitle"></h2><p id="asktext" style="text-align:center"></p><div class="col" id="askbtns"></div></dialog>
 <dialog id="go"><h2>Ir a la página</h2><form id="gof" class="col"><input id="gon" type="number" inputmode="numeric" min="1"><button class="gold">Ir</button></form><div class="col"><button data-close>Cerrar</button></div></dialog>
+<dialog id="passives" class="sheet"><h2>Pasivas activas</h2><form id="pasform"><input id="ptext" placeholder="Ej.: +1 poder a mis ardillas" maxlength="120" aria-label="Texto de la pasiva"><input id="pturns" type="number" min="1" max="99" inputmode="numeric" placeholder="Turnos" aria-label="Turnos que dura, opcional"><button class="gold">Añadir</button></form><div id="paslist"></div><div class="col"><button id="nextturn" class="gold">Pasar turno</button><button data-close>Cerrar</button></div></dialog>
 <dialog id="emblem" class="sheet"><h2 id="emblemtitle"></h2><div id="emblemart"></div><div class="col"><button id="emblemget" class="gold"></button><button data-close>Cerrar</button></div></dialog>
 <dialog id="gearbox" class="sheet"><h2>Equipo</h2><div id="gearlist"></div><div class="col"><button data-close>Cerrar</button></div></dialog>
 <dialog id="zoom"><div id="zoomscroll"><canvas id="zoomcanvas"></canvas></div><button id="zoomclose">✕</button></dialog>
@@ -271,7 +308,7 @@ async function addFile(f){
  $('emptymsg').textContent='Abriendo…';
  try{const buf=await f.arrayBuffer(),name=f.name.replace(/\.pdf$/i,'');
   await openData(new Uint8Array(buf.slice(0)));
-  if(S.name!==name){S.marks={};S.equip={};S.page=1}S.name=name;S.from=null;save();show();
+  if(S.name!==name){S.marks={};S.equip={};S.passives=[];S.page=1}S.name=name;S.from=null;save();show();
   try{await idb('readwrite',s=>s.put(buf,ID))}catch(e){tell('Libro abierto','No hay sitio para guardarlo: tendrás que elegirlo otra vez al volver.')}
  }catch(e){$('emptymsg').textContent='Ese archivo no se pudo abrir como PDF.';tell('No se pudo abrir','Ese archivo no se pudo abrir como PDF.')}
 }
@@ -313,7 +350,9 @@ function hud(){
  $('chips').replaceChildren(...chips);
  const f=$('feat'),gear=t==='ardillas'||t==='enanos';
  f.hidden=!(gear||EMBLEMS[t]);f.textContent=gear?'⚒ Equipo':'✦ Emblema';f.onclick=gear?showGear:showEmblem;
- $('hud').hidden=f.hidden&&!chips.length;$('stage').classList.toggle('pad',!$('hud').hidden);
+ const P=passives(),w=$('warn');w.hidden=!P.length;$('pasbtn').hidden=!!P.length;
+ if(P.length){const t_=el('span',P.map(p=>p.t+(p.n?' ('+p.n+')':'')).join(' · '));w.replaceChildren(el('b','⚠ '+P.length),t_);w.setAttribute('aria-label',P.length+' pasivas activas: '+t_.textContent)}
+ $('hud').hidden=false;$('stage').classList.add('pad');
 }
 function showEmblem(){const [k,name]=EMBLEMS[theme().key];$('emblemtitle').textContent=(S.emblem?'✦ ':'')+name;$('emblemart').replaceChildren(medal(k),el('p','Emblema mítico','cz kind'),richText(EMBLEMS[theme().key][2]),el('p','Solo puedes tener una copia de este emblema a la vez.','note'));
  $('emblemget').textContent=S.emblem?'Quitar emblema':'He ganado este emblema';
@@ -338,14 +377,25 @@ function resources(){$('res5').replaceChildren(...RES.map(([k,name,flag])=>{
  if(flag){const sw=b(v?'Activada':'Desactivada','',()=>set(v?0:1),'sw'+(v?' on':''));sw.setAttribute('aria-pressed',!!v);row.append(sw)}
  else row.append(b('−','Restar',()=>set(Math.max(0,v-1))),el('output',v),b('+','Sumar',()=>set(v+1)));
  return row}))}
+/* pasivas */
+const passives=()=>S.passives||(S.passives=[]);
+function pasRows(){const P=passives();
+ $('nextturn').hidden=!P.some(p=>p.n);
+ $('paslist').replaceChildren(...(P.length?P.map((p,i)=>{const row=el('div',null,'pas'),txt=el('p',p.t),x=el('button','✕');x.type='button';x.setAttribute('aria-label','Quitar pasiva '+p.t);
+  if(p.n)txt.append(el('small',p.n===1?'Último turno':'Quedan '+p.n+' turnos'));
+  x.onclick=()=>{P.splice(i,1);save();pasRows();show()};row.append(txt,x);return row}):[el('p','No hay pasivas. Las que añadas saldrán como aviso sobre el libro.')]))}
+function showPassives(){pasRows();$('passives').showModal()}
+$('pasbtn').onclick=$('warn').onclick=showPassives;
+$('pasform').onsubmit=e=>{e.preventDefault();const t=$('ptext').value.trim();if(!t)return;const n=Math.min(99,Math.max(0,parseInt($('pturns').value,10)||0));passives().push({t,n});$('ptext').value='';$('pturns').value='';$('ptext').blur();save();pasRows();show()};
+$('nextturn').onclick=()=>{S.passives=passives().filter(p=>!p.n||--p.n>0);save();pasRows();show()};
 function ribbons(n){const d=el('div',null,'ribbons');MARKS.forEach(([name,col],i)=>{const c=count(n,i);if(!c)return;const r=el('i',name+(c>1?' ×'+c:''));r.style.setProperty('--c',col);d.append(r)});return d}
 async function show(){
  const has=!!(doc&&book());hud();
  $('empty').hidden=has;for(const e of [$('stage'),document.querySelector('.marks'),document.querySelector('.nav')])e.hidden=!has;
  marklist();if(!has||document.querySelector('[data-page=book]').hidden)return;
  const s=spreadOf(book().page),[l,r]=pagesOf(s),box=$('stage').getBoundingClientRect();
- let w=Math.floor(Math.min((box.width-14)/2,(box.height-14-($('hud').hidden?0:16))*ratio));if(w<20)return;
- const h=Math.round(w/ratio),me=++token,px=Math.min(1100,Math.round(w*(devicePixelRatio||1)*1.2));
+ let w=Math.floor(Math.min((box.width-14)/2,(box.height-30)*ratio));if(w<20)return;
+ const h=Math.round(w/ratio),me=++token,px=Math.min(1100,Math.round(w*(devicePixelRatio||1)*1.2));PX=px;
  $('jump').textContent=[l,r].filter(Boolean).join(' – ')+' de '+doc.numPages;
  $('prev').disabled=!s;$('next').disabled=s>=spreadOf(doc.numPages);
  for(const [leaf,btn,n] of [[$('left'),$('markL'),l],[$('right'),$('markR'),r]]){
@@ -360,14 +410,53 @@ async function show(){
  for(const n of [...pagesOf(s+1),...pagesOf(s-1>0?s-1:0)])if(n&&me===token)await draw(n,px);
 }
 function goto(p){if(!doc)return;book().page=Math.max(1,Math.min(doc.numPages,p));save();show()}
-function turn(d){if(!doc)return;const s=spreadOf(book().page)+d;if(s<0||s>spreadOf(doc.numPages))return;goto(s?2*s:1)}
+/* paso de página: la hoja se curva en tiras alrededor del lomo */
+let PX=0,flipping=false;
+const STRIPS=10,noMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function slice(src,x,w){const c=el('canvas'),g=c.getContext('2d');c.width=Math.max(1,Math.round(w*(src?src.width:100)));c.height=src?src.height:140;
+ if(src)g.drawImage(src,x*src.width,0,w*src.width,src.height,0,0,c.width,c.height);else{g.fillStyle='#2b1b10';g.fillRect(0,0,c.width,c.height)}return c}
+async function makeFlip(dir){
+ if(!doc||flipping)return null;const s0=spreadOf(book().page),s=s0+dir;if(s<0||s>spreadOf(doc.numPages))return null;
+ flipping=true;
+ const commit=async()=>{book().page=s?2*s:1;save();await show()};
+ if(noMotion())return{set(){},async finish(ok){if(ok)await commit();flipping=false}};
+ const from=dir>0?$('right'):$('left'),[ol,or]=pagesOf(s0),[nl,nr]=pagesOf(s),get=n=>n?draw(n,PX):null;
+ let front,back,under;
+ try{[front,back,under]=await Promise.all([get(dir>0?or:ol),get(dir>0?nl:nr),get(dir>0?nr:nl)])}catch(e){flipping=false;return null}
+ const W=from.offsetWidth,H=from.offsetHeight,sw=W/STRIPS;
+ const cover=el('div',null,'cover'),turner=el('div',null,'turner');
+ for(const e of [cover,turner]){e.style.cssText=`left:${from.offsetLeft}px;top:${from.offsetTop}px;width:${W}px;height:${H}px`}
+ cover.append(slice(under,0,1));
+ const strips=[];let parent=turner;
+ for(let i=0;i<STRIPS;i++){const st=el('div',null,'strip'),f=el('div',null,'face'),k=el('div',null,'face back'),u=1/STRIPS;
+  st.style.width=(sw+.8)+'px';st.style[dir>0?'left':'right']=(i?sw:0)+'px';st.style.transformOrigin=(dir>0?'0':'100%')+' 50%';
+  f.append(slice(front,dir>0?i*u:1-(i+1)*u,u));k.append(slice(back,dir>0?1-(i+1)*u:i*u,u));
+  st.append(f,k);parent.append(st);parent=st;strips.push(st)}
+ $('book').append(cover,turner);
+ let p=0;
+ const set=v=>{p=Math.max(0,Math.min(1,v));const bend=Math.sin(Math.PI*p)*34,root=-dir*(180*p+bend*(1-p*.3)),step=dir*(2*bend*(1-p*.3))/(STRIPS-1);
+  let ang=0;strips.forEach((st,i)=>{const own=i?step:root;ang+=own;st.style.transform=`rotateY(${own}deg)`;
+   const shade=Math.abs(Math.sin(ang*Math.PI/180));st.style.setProperty('--lit',`rgba(0,0,0,${(shade*.45).toFixed(3)})`)});
+  cover.style.setProperty('--sh',(.45*(1-p)*Math.min(1,p*6)).toFixed(3))};
+ set(0);
+ return{set,finish(ok){return new Promise(done=>{const a=p,b=ok?1:0,ms=140+420*Math.abs(b-a),t0=performance.now();
+  const step=async t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;set(a+(b-a)*e);
+   if(k<1)return requestAnimationFrame(step);
+   if(ok)await commit();cover.remove();turner.remove();flipping=false;done()};
+  requestAnimationFrame(step)})}};
+}
+async function turn(d){const f=await makeFlip(d);if(f)await f.finish(true)}
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
-/* deslizar para pasar página, tocar para ampliar */
-let start=null;
-$('stage').onpointerdown=e=>{start={x:e.clientX,y:e.clientY}};
-$('stage').onpointerup=e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;
- if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))return turn(dx<0?1:-1);
- const leaf=e.target.closest('.leaf');if(leaf&&+leaf.dataset.n&&Math.abs(dx)<10&&Math.abs(dy)<10)zoom(+leaf.dataset.n)};
+/* arrastrar la hoja para pasarla, tocar para ampliar */
+let drag=null;
+$('stage').onpointerdown=e=>{if(drag||flipping)return;drag={x:e.clientX,y:e.clientY,t:e.timeStamp,leaf:e.target.closest('.leaf'),p:0,dir:0,flip:null};try{$('stage').setPointerCapture(e.pointerId)}catch(_){}};
+$('stage').onpointermove=e=>{const d=drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+ if(!d.dir){if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy))return;d.dir=dx<0?1:-1;d.flip=makeFlip(d.dir)}
+ d.p=Math.max(0,-d.dir*dx)/($('left').offsetWidth*1.5);d.flip.then(f=>{if(f&&drag===d)f.set(d.p)})};
+function release(e,cancel){const d=drag;if(!d)return;drag=null;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+ if(d.dir){const go=!cancel&&(d.p>.3||(e.timeStamp-d.t<350&&-d.dir*dx>35));d.flip.then(f=>{if(f){f.set(d.p);f.finish(go)}});return}
+ if(!cancel&&d.leaf&&+d.leaf.dataset.n&&Math.abs(dx)<10&&Math.abs(dy)<10)zoom(+d.leaf.dataset.n)}
+$('stage').onpointerup=e=>release(e,false);$('stage').onpointercancel=e=>release(e,true);
 $('stage').style.touchAction='none';all('*',$('stage')).forEach(e=>e.style.touchAction='none');
 async function zoom(n){const c=await draw(n,1200),z=$('zoomcanvas');z.width=c.width;z.height=c.height;z.getContext('2d').drawImage(c,0,0);$('zoom').showModal()}
 $('zoomclose').onclick=()=>$('zoom').close();
@@ -398,8 +487,16 @@ function marklist(){
 }
 
 /* vidas, contadores y partida */
-function life(){$('life').textContent=S.life}
-all('[data-life]').forEach(b=>b.onclick=()=>{S.life=Math.max(0,S.life+ +b.dataset.life);save();life()});
+function life(){$('life').textContent=S.life;document.body.classList.toggle('ko',!S.life)}
+all('[data-life]').forEach(b=>b.onclick=()=>{const before=S.life;S.life=Math.max(0,S.life+ +b.dataset.life);save();life();if(before>0&&!S.life)defeat(before)});
+function defeat(before){
+ const d=el('div'),sk=icon('calavera'),again=el('button','Nueva partida','gold'),undo=el('button','Deshacer (me he equivocado)');
+ d.id='dead';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','Has caído');
+ for(let i=0;i<16;i++){const g=el('i');g.style.cssText=`left:${(i*37+11)%100}%;animation-duration:${2.2+(i%5)*.6}s;animation-delay:${(i%8)*.35}s`;d.append(g)}
+ again.onclick=()=>{d.remove();reset()};undo.onclick=()=>{d.remove();S.life=before;save();life()};
+ d.append(sk,el('h2','HAS CAÍDO'),el('p','Tus vidas han llegado a 0'),again,undo);
+ document.body.append(d);document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),550);
+ navigator.vibrate&&navigator.vibrate([120,60,220]);again.focus()}
 function counters(){$('counters').replaceChildren(...S.counters.map((c,i)=>{const row=el('div',null,'row'),o=el('output',c.v);
  const b=(t,label,fn)=>{const x=el('button',t);x.type='button';x.setAttribute('aria-label',label+' '+c.n);x.onclick=fn;return x};
  row.append(el('span',c.n),b('−','Restar',()=>{o.textContent=--c.v;save()}),o,b('+','Sumar',()=>{o.textContent=++c.v;save()}),b('✕','Borrar',()=>ask('Borrar contador','¿Borrar «'+c.n+'»?','Borrar',()=>{S.counters.splice(i,1);save();counters()})));return row}))}
@@ -407,7 +504,8 @@ $('addc').onsubmit=e=>{e.preventDefault();S.counters.push({n:$('cname').value.tr
 function ask(title,text,ok,fn){$('asktitle').textContent=title;$('asktext').textContent=text;
  const y=el('button',ok,'gold'),n=el('button','Cancelar');y.onclick=()=>{$('ask').close();fn()};n.onclick=()=>$('ask').close();$('askbtns').replaceChildren(y,...(fn?[n]:[]));if(!fn)y.onclick=()=>$('ask').close();$('ask').showModal()}
 const tell=(t,x)=>ask(t,x,'Vale');
-$('newgame').onclick=()=>{ask('Nueva partida','Vidas a 20, contadores a 0 y sin marcapáginas, equipo ni emblema.','Empezar',()=>{S.life=20;S.counters.forEach(c=>c.v=0);S.marks={};S.equip={};S.res={};S.emblem=false;S.page=1;save();life();counters();resources();show()});
+function reset(){S.life=20;S.counters.forEach(c=>c.v=0);S.marks={};S.equip={};S.res={};S.emblem=false;S.passives=[];S.page=1;save();life();counters();resources();show()}
+$('newgame').onclick=()=>{ask('Nueva partida','Vidas a 20, contadores a 0 y sin marcapáginas, equipo, emblema ni pasivas.','Empezar',reset);
  if(book()&&!remote){const c=el('button','Cambiar el PDF');c.onclick=()=>{$('ask').close();$('file').click()};$('askbtns').append(c)}};
 
 /* libro */
