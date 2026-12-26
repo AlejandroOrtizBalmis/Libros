@@ -112,6 +112,39 @@ body{isolation:isolate}
 [data-t=caballero] #book,[data-t=enanos] #book{border-radius:2px;outline:3px double var(--edge);outline-offset:3px}
 [data-t=gelido] #book,[data-t=angeles] #book{border-radius:20px}
 [data-t=ardillas] #book{border-radius:22px 6px}
+
+#hud{display:flex;align-items:center;gap:6px;min-height:0}
+#chips{flex:1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-width:0}
+.chip{display:flex;align-items:center;gap:4px;min-height:34px;min-width:34px;padding:3px 9px;border-radius:20px;background:#000a;border:1px solid var(--edge);font:700 1rem Cinzel,serif}
+.ico{width:20px;height:20px;fill:currentColor;flex:none;vertical-align:-4px}
+.ico.monedas{color:#f2c14e}.ico.energia{color:#6fd0ff}.ico.bellota{color:#d18a45}.ico.corrupcion{color:#b77cff}.ico.vigilancia{color:#b9c8da}.ico.vida{color:#ff5b4a}.ico.emblema{color:#ffe08a}
+#feat{flex:none;min-height:36px;border-radius:20px;border-color:var(--gold);color:var(--gold);font:700 .72rem Cinzel,serif}
+#stage.pad{padding-top:16px}
+.gear{position:absolute;left:3px;right:3px;bottom:3px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;pointer-events:none;z-index:1}
+.gear i{font:700 .55rem Cinzel,serif;font-style:normal;color:#fff;background:#000d;border:1px solid var(--edge);border-radius:8px;padding:2px 5px}
+dialog.sheet{margin:auto auto 0;width:min(440px,100vw);max-width:100vw;max-height:88dvh;border-radius:24px 24px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+dialog.sheet[open]{animation:up .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(100%)}}
+#emblemart{margin:10px 4px 4px;padding:18px 14px;text-align:center;border-radius:18px;border:2px solid var(--edge);outline:1px solid var(--edge);outline-offset:4px;background:radial-gradient(circle at 50% 22%,color-mix(in srgb,var(--acc) 45%,#0000),#0000 65%),linear-gradient(var(--c1),#141118);box-shadow:0 0 30px color-mix(in srgb,var(--acc) 60%,#0000)}
+#emblemart .medal{width:150px;height:150px;margin:0 auto 12px}
+#emblemart p{margin:8px 0;font-size:1.1rem}
+#emblemart .kind{color:var(--gold);font-size:1rem}
+#emblemart .note{font-size:.9rem;color:var(--dim)}
+.medal{display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--m,var(--acc)) 80%,#fff),var(--m,var(--acc)) 35%,#140f16 80%);box-shadow:0 0 0 2px var(--gold),0 0 0 5px #000a,0 0 18px var(--m,var(--acc))}
+.medal .ico{width:66%;height:66%;color:#fff;filter:drop-shadow(0 3px 3px #000a)}
+.medal.pacto{--m:#c4122c}.medal.juicio{--m:#d9a62c}.medal.forja{--m:#d9761f}.medal.hacha{--m:#7a3fb8}.medal.bellota{--m:#b87428}.medal.escudo{--m:#4f8f3a}.medal.rubi{--m:#c4224a}.medal.zafiro{--m:#2674b8}
+.chip .ico.pacto{color:#ff6a5a}.chip .ico.juicio{color:#ffe08a}
+.eq>.medal{flex:none;width:58px;height:58px;align-self:flex-start;margin:4px}
+.eq{display:flex;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 8px;margin-top:8px}
+.eq>div{flex:1;min-width:0}
+.eq h3{margin:0;font:700 .95rem Cinzel,serif;color:var(--gold)}
+.eq p{margin:4px 0 6px;font-size:.9rem}
+.stats{display:flex;gap:10px;flex-wrap:wrap;font:700 .75rem Cinzel,serif;color:var(--dim);align-items:center;margin-top:3px}
+.eq .two button{font-size:.8rem;min-height:38px;padding:4px}
+.row .lbl{display:flex;align-items:center;gap:10px}
+.row button.sw{min-width:118px;padding:0 10px}
+@media(prefers-reduced-motion:reduce){dialog.sheet[open]{animation:none}}
+@media(orientation:landscape) and (max-height:560px){[data-page=book]{grid-template-rows:auto minmax(0,1fr) auto}#hud{grid-column:2;grid-row:1}#stage{grid-row:2/4}#markL,#markR,.dicebar .three,.tray{grid-row:1/3}.nav>button{grid-row:3}#prev{grid-row:3}#next{grid-row:3}}
 </style>
 </head>
 <body>
@@ -124,6 +157,7 @@ body{isolation:isolate}
 <main>
  <section class="page" data-page="book">
   <div id="empty"><h2>Sin libro</h2><p id="emptymsg">Elige el PDF desde tu móvil. Se queda guardado en este dispositivo.</p><button class="gold" data-open>Abrir PDF</button></div>
+  <div id="hud"><div id="chips"></div><button id="feat" hidden></button></div>
   <div id="stage"><div id="book"><div class="leaf" id="left"></div><div class="leaf" id="right"></div></div></div>
   <div class="marks"><button id="markL"></button><button id="markR"></button></div>
   <div class="dicebar"><div class="tray"><div id="dice"></div><p id="res" aria-live="polite"></p></div>
@@ -133,6 +167,7 @@ body{isolation:isolate}
  <section class="page" data-page="marks" hidden><h2>Marcapáginas</h2><div id="marklist" style="display:contents"></div></section>
  <section class="page" data-page="counters" hidden><h2>Contadores</h2>
   <form id="addc"><input id="cname" placeholder="Nombre del contador" maxlength="30" aria-label="Nombre del contador"><button class="gold">Añadir</button></form>
+  <div id="res5" style="display:contents"></div>
   <div id="counters" style="display:contents"></div>
  </section>
 </main>
@@ -141,6 +176,8 @@ body{isolation:isolate}
 <dialog id="pick"><h2 id="picktitle"></h2><div class="two" id="pickbtns"></div><p id="pickhelp">Sublevar, Evolucionar y Morder se acumulan. Zombificar necesita Destrucción y la sustituye.</p><div class="col"><button data-close>Listo</button></div></dialog>
 <dialog id="ask"><h2 id="asktitle"></h2><p id="asktext" style="text-align:center"></p><div class="col" id="askbtns"></div></dialog>
 <dialog id="go"><h2>Ir a la página</h2><form id="gof" class="col"><input id="gon" type="number" inputmode="numeric" min="1"><button class="gold">Ir</button></form><div class="col"><button data-close>Cerrar</button></div></dialog>
+<dialog id="emblem" class="sheet"><h2 id="emblemtitle"></h2><div id="emblemart"></div><div class="col"><button id="emblemget" class="gold"></button><button data-close>Cerrar</button></div></dialog>
+<dialog id="gearbox" class="sheet"><h2>Equipo</h2><div id="gearlist"></div><div class="col"><button data-close>Cerrar</button></div></dialog>
 <dialog id="zoom"><div id="zoomscroll"><canvas id="zoomcanvas"></canvas></div><button id="zoomclose">✕</button></dialog>
 <script id="pdfworker" type="text/plain">/**
  * @licstart The following is the entire license notice for the
@@ -234,7 +271,7 @@ async function addFile(f){
  $('emptymsg').textContent='Abriendo…';
  try{const buf=await f.arrayBuffer(),name=f.name.replace(/\.pdf$/i,'');
   await openData(new Uint8Array(buf.slice(0)));
-  if(S.name!==name){S.marks={};S.page=1}S.name=name;S.from=null;save();show();
+  if(S.name!==name){S.marks={};S.equip={};S.page=1}S.name=name;S.from=null;save();show();
   try{await idb('readwrite',s=>s.put(buf,ID))}catch(e){tell('Libro abierto','No hay sitio para guardarlo: tendrás que elegirlo otra vez al volver.')}
  }catch(e){$('emptymsg').textContent='Ese archivo no se pudo abrir como PDF.';tell('No se pudo abrir','Ese archivo no se pudo abrir como PDF.')}
 }
@@ -252,13 +289,62 @@ function addMark(n,i){let a=[...(book().marks[n]||[])];
  if(i===DES)a=a.filter(x=>x!==ZOM);
  a.push(i);setMarks(n,a)}
 function removeMark(n,i){const a=[...(book().marks[n]||[])],at=a.indexOf(i);if(at>=0)a.splice(at,1);setMarks(n,a)}
+/* recursos, emblemas y equipo */
+const ICONS={"monedas": "<path fill=\"currentColor\" d=\"M264.4 95.01c-35.6-.06-80.2 11.19-124.2 34.09C96.27 152 61.45 182 41.01 211.3c-20.45 29.2-25.98 56.4-15.92 75.8c10.07 19.3 35.53 30.4 71.22 30.4c35.69.1 80.29-11.2 124.19-34c44-22.9 78.8-53 99.2-82.2c20.5-29.2 25.9-56.4 15.9-75.8c-10.1-19.3-35.5-30.49-71.2-30.49m91.9 70.29c-3.5 15.3-11.1 31-21.8 46.3c-22.6 32.3-59.5 63.8-105.7 87.8c-46.2 24.1-93.1 36.2-132.5 36.2c-18.6 0-35.84-2.8-50.37-8.7l10.59 20.4c10.08 19.4 35.47 30.5 71.18 30.5c35.7 0 80.3-11.2 124.2-34.1c44-22.8 78.8-52.9 99.2-82.2c20.4-29.2 26-56.4 15.9-75.7zm28.8 16.8c11.2 26.7 2.2 59.2-19.2 89.7c-18.9 27.1-47.8 53.4-83.6 75.4c11.1 1.2 22.7 1.8 34.5 1.8c49.5 0 94.3-10.6 125.9-27.1c31.7-16.5 49.1-38.1 49.1-59.9s-17.4-43.4-49.1-59.9c-16.1-8.4-35.7-15.3-57.6-20m106.7 124.8c-10.2 11.9-24.2 22.4-40.7 31c-35 18.2-82.2 29.1-134.3 29.1c-21.2 0-41.6-1.8-60.7-5.2c-23.2 11.7-46.5 20.4-68.9 26.1c1.2.7 2.4 1.3 3.7 2c31.6 16.5 76.4 27.1 125.9 27.1s94.3-10.6 125.9-27.1c31.7-16.5 49.1-38.1 49.1-59.9z\"/>", "energia": "<path fill=\"currentColor\" d=\"M20.72 19.34v39.72L151.6 132.9l94.9-45.12L151 19.34zm196.98.1L313 76.78C226.5 118 135.1 161.4 57.53 198.3l161.57 86.1l59.6-39.2l-39.4-34.9c82.3-40.6 168.3-83.5 241.8-119.93l-93.6-70.93zM361.9 170.5l-76.5 37.9l44.9 25.3c-54.2 35.6-111.8 73.6-160.6 105.7l325.2 154.8L307.5 347c57.6-32.3 117.5-65.9 168.8-94.6zm13.2 160.1l-33.9 18.9l139.3 74.3c-35.1-31.1-70.3-62.2-105.4-93.2\"/>", "bellota": "<path fill=\"currentColor\" d=\"M422.625 18.28c-24.68.13-51.932 15.455-74.094 36.907c1.868 1.036 3.742 2.07 5.626 3.157a397 397 0 0 1 22.72 14.125c25.19-9.583 55.47-14.465 103.437-2.97c-12.036-37.07-33.633-51.345-57.688-51.22zM237.78 40.22l28.97 94.25c12.57 6.443 24.827 13.41 36.813 20.843l-36.625-111.97c-8.476-1.68-16.657-2.662-24.563-3q-2.312-.099-4.594-.124zm-19.218 1.124a137 137 0 0 0-4.78.687a134 134 0 0 0-25.595 6.876l15.688 58.625a492 492 0 0 1 39.906 15.907l-25.218-82.093zm69.875 7.593l40.157 122.876c15.922 11.124 31.32 23.128 46.25 35.906L325.906 64.374c-13.092-6.527-25.568-11.643-37.47-15.438zm-117.5 7.844c-14.657 7.857-28.523 18.348-41.875 31.095a497 497 0 0 1 53.657 12.813zm179.25 20.907l53.282 155.97c10.798 10.382 21.322 21.187 31.624 32.374c.395-1.174.75-2.332 1.125-3.5L379.843 97.407c-8.84-6.63-18.706-13.185-29.656-19.72zM136.595 108.25c-17.05 11.436-32.43 27.876-45.344 50.22c-42.303 73.19-61.83 198.325-24.53 265.717l-.064-.062c.752 23.392-7.597 45.63-17.812 67.594c27.268-12.192 54.897-17.815 82.687-20.783l-.468-.343c87.895 19.01 212.87-49.42 260.688-132.156c13.547-23.44 20.606-46.14 22.28-67.72c-77.218-81.572-166.868-139.912-277.436-162.468zm271.469 14L444.188 228c2.638-20.573.96-39.855-5.688-58.25c-5.856-16.202-15.717-32.01-30.438-47.5z\"/>", "corrupcion": "<path fill=\"currentColor\" d=\"m118.1 20.63l-2.9 20.19l-53.11-2.48l49.01 31.6L96.24 174.2A28.31 28.31 0 0 0 79.43 200a28.31 28.31 0 0 0 10.04 21.6l-6.55 45.9l20.78 2.4l12.4-42.9a28 28 0 0 0 3.1-1.2l61.1 28.9l49.1-30.9l26 61.1l-73 79.3l11.2 78.7l-38.6 48.5h48.5l19.6-46.4l-11.9-68.8l43.5-21.1l6.3 49.2l56.2 2.1l2.8-47.1l65.3 35.1l3.5 51.3l-10.2 45.7h62.2l-30.2-45.7l-5.6-68.1l-80.1-80.8l26.7-82.1l61.8 21l-27.2 25.3a28.3 28.3 0 0 0-6.8-.8a28.31 28.31 0 0 0-28.3 28.3a28.31 28.31 0 0 0 28.3 28.3a28.31 28.31 0 0 0 28.3-28.3a28.3 28.3 0 0 0-1.5-9.2l43.7-49.2L333 155.3a42.7 62.07 0 0 0 1.1-13.9a42.7 62.07 0 0 0-2.4-20.2c55.4-12.5 61.7-67.54 15.5-97.18c8.6 26.64 22.2 51.09-33 64.97a42.7 62.07 0 0 0-22.8-9.69a42.7 62.07 0 0 0-23.5 10.32c-58.2-13.78-44.2-38.57-35.5-65.6c-47 30.17-39.6 86.68 18.5 97.98a42.7 62.07 0 0 0-2.2 19.4a42.7 62.07 0 0 0 2.7 21.6l-73.2 61.5l-43.1-17.4a28.3 28.3 0 0 0 .9-7.1a28.3 28.3 0 0 0-6.8-18.3l42-145.18zM280.2 126.5a10.43 10.43 0 0 1 10.5 10.4a10.43 10.43 0 0 1-10.5 10.4a10.43 10.43 0 0 1-10.4-10.4a10.43 10.43 0 0 1 10.4-10.4m34.5 0a10.43 10.43 0 0 1 10.5 10.4a10.43 10.43 0 0 1-10.5 10.4a10.43 10.43 0 0 1-10.4-10.4a10.43 10.43 0 0 1 10.4-10.4\"/>", "vigilancia": "<path fill=\"currentColor\" d=\"M256 16c25 24 100 72 150 72v96c0 96-75 240-150 312c-75-72-150-216-150-312V88c50 0 125-48 150-72\"/>", "vida": "<path fill=\"currentColor\" d=\"M480.25 156.355c0 161.24-224.25 324.43-224.25 324.43S31.75 317.595 31.75 156.355c0-91.41 70.63-125.13 107.77-125.13c77.65 0 116.48 65.72 116.48 65.72s38.83-65.73 116.48-65.73c37.14.01 107.77 33.72 107.77 125.14\"/>", "pacto": "<path fill=\"currentColor\" d=\"M373.47 25.5c-33.475-.064-67.614 13.444-94.44 43.156l37.22 145.156l-33.437.032l35.343 132.093l-116.718-188.375l50.03 5.375L202.5 47.312C120.437-1.43 4.756 40.396 8.5 158.156c4.402 138.44 191.196 184.6 247.406 331.625c59.376-147.035 251.26-184.33 246.656-331.624c-2.564-82.042-64.6-132.532-129.093-132.656z\"/>", "juicio": "<path fill=\"currentColor\" d=\"M92.438 28.97C75.263 47.722 60.826 69.69 49.593 94L167.5 204.656l-12.78 13.625L41.905 112.407c-9.19 24.257-15.377 50.455-18.156 77.844l116.156 58.72l-8.437 16.686L22.312 210.47c-.963 24.45.777 49.666 5.437 75.155l100.53 8.313l-1.53 18.625l-94.97-7.844c.743 3.09 1.515 6.185 2.345 9.28c4.43 16.51 9.94 32.34 16.375 47.438c8.757-1.615 17.808-3.274 27.813-5.157c26.754-5.033 53.093-10.06 53.093-10.06l3.5 18.342s-26.368 5.054-53.156 10.094c-8.012 1.508-15.797 2.97-23.188 4.344c8.65 17.507 18.62 33.887 29.657 49l60.843-34.28L158.22 410l-58.407 32.938c12.202 14.79 25.482 28.186 39.624 40l17.157-20.344c1.38-20.537 4.963-37.725 14.375-51.72c6.338-9.425 15.44-16.826 27.155-21.937C189.86 376.115 183.3 361.62 179 345.594c-14.526-54.15.58-108.49 36.406-138.094L92.436 28.97zm330.843 0L300.314 207.5c35.826 29.604 50.964 83.943 36.437 138.094c-4.26 15.877-10.768 30.237-18.938 42.97c12.345 5.384 21.554 13.502 27.5 23.655c7.81 13.333 10.495 29.117 11.407 47.467l19.592 23.25c14.14-11.813 27.423-25.208 39.625-40L357.5 410l9.188-16.28L427.53 428c11.04-15.117 21.006-31.49 29.658-49c-7.4-1.374-15.207-2.836-23.22-4.344c-26.787-5.04-53.156-10.094-53.156-10.094l3.5-18.343s26.372 5.027 53.125 10.06a8378 8378 0 0 0 27.813 5.19a357 357 0 0 0 16.375-47.47c.83-3.095 1.602-6.19 2.344-9.28L389 312.56l-1.53-18.625l100.53-8.31c4.66-25.49 6.37-50.705 5.406-75.156L384.25 265.655l-8.438-16.687L492 190.25c-2.783-27.4-8.956-53.61-18.156-77.875L361.03 218.28l-12.81-13.624L466.124 94c-11.236-24.31-25.668-46.277-42.844-65.03zM256.095 290.03c-10.452 0-20.172 5.342-27.78 15.126c-7.61 9.784-12.658 23.895-12.658 39.688s5.047 29.903 12.656 39.687c7.61 9.785 17.33 15.158 27.782 15.158s20.14-5.373 27.75-15.157s12.656-23.893 12.656-39.686s-5.047-29.904-12.656-39.688s-17.298-15.125-27.75-15.125zm39.625 111.19c-10.36 11.14-24.236 18.342-39.626 18.342c-14.957 0-28.49-6.798-38.75-17.406c-2.662.66-5.147 1.384-7.438 2.188c-11.464 4.02-18.388 9.46-23.437 16.97c-9.19 13.66-11.542 37.05-11.907 69.248h163.812c-.135-31.55-1.154-55.19-9.188-68.906c-4.42-7.55-10.596-12.946-21.562-17.062c-3.467-1.302-7.433-2.437-11.906-3.375z\"/>", "forja": "<path fill=\"currentColor\" d=\"M413.375 69.906L336.937 191.47l-8.25-32.69l-30.218 88.97l62.655-29.375l.22 29.438l127.03-50.938l-70.813-1.97l47.782-68.686l-73.47 39.25l21.5-95.564zM210.22 102.094l-32 14.406l16.874 55.656l-177.813 80.03l12.564 27.876L207.656 200l30.406 49.47l49.313-22.19l-21.344-70.343l-55.81-54.843zM197.593 266.78v20.345h-88.906c15.994 38.807 51.225 65.43 88.906 74.28v32.97h58.562c-12.118 30.528-33.505 55.684-58.47 77.594H172.22v18.686h284.34V471.97h-27.406c-28.734-21.895-50.055-47.018-61.625-77.595h63.658v-29.188c19.748-6.995 39.5-19.51 59.25-36.687c-19.812-17.523-39.23-27.25-59.25-31.938v-29.78H197.594z\"/>", "hacha": "<path fill=\"currentColor\" d=\"M240.094 19.594c-56.69.364-110.882 29.054-151.594 72.344c-53.428 56.81-81.948 137.907-61.03 210.093c16.33-8.797 32.757-15.987 48.936-21.374c-6.327-123.16 89.247-210.922 200.03-210.344c4.255-13.365 10.268-27.308 18.127-41.874c-16.323-5.43-32.736-8.36-48.97-8.782c-1.833-.047-3.67-.074-5.5-.062zM271.28 88.97c-97.556 1.745-179.913 77.1-176.373 186.31c10.986-2.73 21.788-4.582 32.28-5.436c14.59-1.187 28.69-.463 41.783 2.437L278.312 162.94a114.8 114.8 0 0 1-9.344-38.75c-.716-11.256.14-22.983 2.592-35.22zm60.845 60.718l-16.875 16.875L345.75 197l16.813-16.813zm-37.125 23L175.625 292.063l44.625 44.562l119.313-119.313zm189.875 46.093c-14.466 7.808-28.318 13.807-41.594 18.064c.75 111.013-87.243 206.8-210.686 200.28c-5.39 16.104-12.552 32.462-21.313 48.72c72.19 20.922 153.313-7.6 210.126-61.03c57.045-53.65 88.516-130.72 63.47-206.033zm-136 15.657L240.687 342.625c3.23 13.563 4.086 28.245 2.844 43.47c-.862 10.58-2.752 21.476-5.53 32.56c109.585 3.718 185.128-79.008 186.594-176.905c-12.342 2.506-24.16 3.403-35.5 2.688c-14.287-.9-27.698-4.347-40.22-10M169.5 312.313L20.094 461.72V494H48.75l151.188-151.188z\"/>", "escudo": "<path fill=\"currentColor\" d=\"M48.906 19.656v10.782c0 103.173 10.53 206.07 41.313 289.53c30.78 83.463 82.763 148.094 164.53 170.563l2.188.626l2.25-.5c89.686-19.12 142.322-84.028 171.187-168.344S465.78 133.657 465.78 30.438v-10.78l-10.655 1.53C323.26 39.954 191.452 40 59.595 21.188l-10.69-1.53zM67.75 41.03c63.242 8.536 126.495 12.792 189.75 12.782v184.532h174.78c-4.905 27.572-11.31 53.747-19.592 77.937c-27.348 79.884-73.757 137.33-155.157 155.564c-.008-.003-.02.003-.03 0v-233.5H86.53c-12.87-60.99-18.277-128.81-18.78-197.313z\"/>", "rubi": "<path fill=\"currentColor\" d=\"M29.018 18.875c-2.63 10.297.047 21.72 8.044 29.72c10.035 10.034 25.46 11.696 37.29 5a605 605 0 0 0 17.357 15.12a30.6 30.6 0 0 0-.522 5.597c0 17.024 14.008 31 31.03 31c4.917 0 9.576-1.17 13.72-3.24a689 689 0 0 0 17.482 11.48a30.7 30.7 0 0 0-.732 6.635c0 17.024 14.008 31 31.03 31c7.577 0 14.55-2.772 19.964-7.345l13.873 8.125a28 28 0 0 0-.414 4.732v38.904L114.07 255.27v160.064l138.284 80.053l138.283-80.053V255.27L286.59 195.037V156.7c0-.983-.067-1.946-.172-2.897c5.393-3.07 10.655-6.08 15.697-8.994c5.226 3.992 11.736 6.377 18.762 6.377c17.023 0 31-13.976 31-31c0-1.867-.176-3.695-.498-5.476a621 621 0 0 0 17.978-12.298c3.97 1.855 8.38 2.9 13.02 2.9c17.023 0 31.03-13.976 31.03-31a30.7 30.7 0 0 0-.553-5.78a912 912 0 0 0 16.318-14.116c11.6 5.714 26.135 3.778 35.736-5.822c7.998-7.998 10.675-19.42 8.045-29.72H452.54c4.018 4.888 3.736 11.916-.85 16.5c-4.887 4.888-12.55 4.89-17.437 0c-4.585-4.585-4.867-11.614-.85-16.5h-20.414c-1.915 7.5-1 15.592 2.72 22.528a890 890 0 0 1-12.034 10.434c-5.575-5.288-13.083-8.555-21.297-8.555c-17.024 0-31.03 14.01-31.03 31.032c0 5.45 1.438 10.583 3.948 15.05a601 601 0 0 1-12.797 8.673c-5.6-5.48-13.24-8.88-21.62-8.88c-17.025 0-31.032 14.01-31.032 31.032c0 3.166.484 6.225 1.383 9.11c-4.23 2.445-8.744 5.028-13.247 7.605a28 28 0 0 0-3.246-2.716c-6.692-4.768-14.72-6.882-22.714-7.014c-7.996-.132-16.15 1.718-22.97 6.504a26 26 0 0 0-2.337 1.85c-4.367-2.573-8.764-5.164-12.947-7.622c.642-2.47.984-5.056.984-7.716c0-17.024-14.007-31.032-31.03-31.032c-7.977 0-15.29 3.075-20.812 8.094a692 692 0 0 1-13.248-8.596a30.66 30.66 0 0 0 3.56-14.34c0-17.025-13.977-31.033-31-31.033c-8.26 0-15.804 3.304-21.388 8.642a586 586 0 0 1-13.79-12.067c3.063-6.575 3.715-14.03 1.94-20.98H68.568c4.018 4.887 3.736 11.915-.85 16.5c-4.887 4.887-12.55 4.888-17.437 0c-4.584-4.586-4.865-11.615-.848-16.5H29.018zm93.2 43.094c6.924 0 12.313 5.42 12.313 12.343s-5.387 12.312-12.31 12.312c-6.926 0-12.345-5.39-12.345-12.313s5.42-12.343 12.344-12.343zm260.157 0c6.924 0 12.344 5.42 12.344 12.343s-5.42 12.312-12.345 12.312c-6.924 0-12.344-5.39-12.344-12.313s5.42-12.343 12.345-12.343zM183.72 107.843c6.922 0 12.343 5.42 12.343 12.344s-5.42 12.312-12.344 12.312c-6.926 0-12.345-5.39-12.345-12.313s5.42-12.343 12.344-12.343zm137.155 0c6.924 0 12.313 5.42 12.313 12.344s-5.39 12.312-12.313 12.312s-12.344-5.39-12.344-12.313s5.42-12.343 12.345-12.343zm-69.164 38.013c4.695.078 9.355 1.536 12.18 3.55c2.826 2.012 4.01 3.805 4.01 7.292v27.52l-15.546-9l-16.526 9.565V156.7c0-4.09 1.258-5.835 3.953-7.725c2.696-1.89 7.237-3.195 11.93-3.118zm-8.122 56.03v32.728l-74.182 43.21l-28.558-16.462zm18.687.67l102.16 59.138l-28.624 16.502l-73.533-42.83zm-9.988 48.62l72.256 42.085l-.002 84.316l-72.253 42.086l-72.256-42.086l.003-84.314l72.254-42.088zm.465 18.33l-56.883 98.15v.724l56.566 32.977L309 368.38v-66.085zm-119.994 8.764l28.586 16.48v84.027l-28.586 16.48V278.272zm239.19.668l-.003 115.648l-28.715-16.553v-82.54zM333.493 393.99l28.414 16.38l-99.63 57.677v-32.574zm-161.77.375l71.864 41.86v32.494l-100.21-58.013l28.345-16.342z\"/>", "zafiro": "<path fill=\"currentColor\" d=\"M95.92 25.17c-14.73-.32-29.25 5.4-39.24 19.19c-19.29 26.68-23.67 60.44-18.07 95.14c5.61 34.7 21.08 70.6 42.55 103.4C118.2 299.5 172.9 347.4 229 359.6v-18.7c-47.8-12.5-98.6-55.7-132.78-107.8c-20.32-31.1-34.76-65-39.84-96.5c-5.08-31.4-.93-59.81 14.88-81.68c5.96-8.22 12.01-11.48 19.93-11.88c2.65-.13 5.5 0 8.62.48c12.49 1.7 28.49 8.83 45.69 18.02c31.7 16.92 66.8 40.96 101.5 44.66V87.91c-27.2-4.13-61.1-25.2-93-42.25c-17.7-9.49-34.9-17.7-51.8-19.99c-2.1-.28-4.17-.45-6.28-.5m320.08 0c-2.1 0-4.2.21-6.3.5c-16.8 2.29-34 10.5-51.7 19.99c-31.9 17.05-65.8 38.12-93 42.25v18.19c34.7-3.7 69.8-27.65 101.5-44.57c17.2-9.19 33.2-16.32 45.7-18.02s20.6.44 28.5 11.41c15.8 21.87 20 50.28 14.9 81.68c-5.1 31.5-19.5 65.4-39.8 96.5c-34.2 52.1-85 95.3-132.8 107.8v18.7c56.1-12.2 110.8-60.1 147.8-116.7c21.5-32.8 37-68.7 42.6-103.4s1.2-68.46-18.1-95.13c-10-13.8-24.5-19.51-39.3-19.2M247 344.2v32.4h18v-32.4c-3 .2-6 .4-9 .4s-6-.2-9-.4m-12.3 50.4l-10.5 7l31.8 21.2l31.8-21.2l-10.5-7zM217 418.4v30.4l22.8-15.2zm78 0l-22.8 15.2l22.8 15.2zm-39 26l-31.8 21.2l31.8 21.2l31.8-21.2z\"/>", "calavera": "<path fill=\"currentColor\" d=\"M425.344 22.22c-9.027.085-18.7 5.826-24.344 19.405c-11.143 26.803-31.93 59.156-58.563 93.47a141.2 141.2 0 0 1 27.5 30.31c35.1-26.57 68.882-46.81 98.125-56.75c44.6-15.16 12.02-69.72-35.343-35.343c26.91-27.842 11.107-51.27-7.376-51.093zm-341.22.03c-18.5.378-37.604 23.962-16.343 49.875C31.523 38.635-.802 85.48 37.095 102.813c28.085 12.844 62.54 35.66 99.062 64.343c8.125-12.5 18.207-23.61 29.78-32.937c-26.782-35.743-48.44-69.835-61.78-98.47c-4.515-9.69-12.22-13.66-20.03-13.5zm169.5 99.688c-67.104 0-121.31 54.21-121.31 121.312c0 44.676 24.04 83.613 59.905 104.656v56.406h18.718v-47.468a120 120 0 0 0 16.093 4.78v42.688h18.69v-40.03a124 124 0 0 0 15.749 0v40.03h18.686v-42.687a121 121 0 0 0 16.094-4.78v47.467h18.688V347.97c35.92-21.03 60-60.003 60-104.72c0-67.105-54.208-121.313-121.313-121.313zm-66.874 88.218c19.88 0 36 16.12 36 36s-16.12 36-36 36s-36-16.12-36-36s16.12-36 36-36m133.563 0c19.878 0 36 16.12 36 36s-16.122 36-36 36c-19.88 0-36-16.12-36-36s16.12-36 36-36m-66.72 52.344l29.938 48.188h-59.874l29.938-48.188zm-107.28 70.563c-40.263 32.472-78.546 58.41-109.22 72.437c-37.896 17.334-5.57 64.146 30.688 30.656c-30.237 36.854 21.167 69.05 36.376 36.406c15.072-32.352 40.727-71.7 72.438-112.5a141 141 0 0 1-30.28-27zm213.156 1.718a141 141 0 0 1-27.908 24.69c31.846 39.39 56.82 76.862 69.438 107.217c17.203 41.383 71.774 9.722 31.72-31.718c47.363 34.376 79.94-20.185 35.342-35.345c-32.146-10.926-69.758-34.3-108.593-64.844z\"/>"};
+const icon=k=>{const t=document.createElement('template');t.innerHTML=`<svg class="ico ${k}" viewBox="0 0 512 512" aria-hidden="true">${ICONS[k]}</svg>`;return t.content.firstChild};
+const RES=[['monedas','Monedas'],['energia','Energía'],['bellota','Bellota'],['corrupcion','Corrupción',1],['vigilancia','Vigilancia',1]];
+const EMBLEMS={demonios:['pacto','Pacto Infernal','Al final del combate, si has ganado, un villano pierde {vida}.'],angeles:['juicio','Juicio Divino','Al final del combate, si has perdido, ganas {vida}.']};
+const medal=k=>{const d=el('div',null,'medal '+k);d.append(icon(k));return d};
+const EQUIP=[
+ ['forja','Forja Enana',2,['vida','monedas'],'Si la página equipada tiene algún {monedas} en su coste, lanza una moneda hasta que salga cruz. Ganas {monedas}{monedas} por cada cara.'],
+ ['hacha','Hacha Hechizada',1,[],'Al final del combate, si has perdido, puedes pagar {calavera}. Si lo haces, un villano pierde {vida}{monedas}.'],
+ ['bellota','Bellota Mística',1,[],'Lanza una moneda. Si es cara, ganas {bellota}{bellota}. Si es cruz, la página equipada obtiene +1 poder hasta el final del combate.'],
+ ['escudo','Escudo de Roble',0,['bellota'],'Si tienes al menos {bellota}, lanza una moneda hasta que salga cruz. La selección de un villano obtiene -2 de poder por cada cara hasta el final del combate.'],
+ ['rubi','Rubí Ígneo',0,['vida'],'Tira un d6. Si el resultado es 5 o 6, un villano pierde {vida}{vida}{vida}.'],
+ ['zafiro','Zafiro Gélido',0,['vida'],'Tira un d6. Si el resultado es 5 o 6, ganas {vida}{vida}{vida}.']];
+const res=()=>S.res||(S.res={});
+const gearOn=n=>(S.equip&&S.equip[n])||[];
+function gearBadges(n){const d=el('div',null,'gear');for(const k of gearOn(n)){const e=EQUIP.find(x=>x[0]===k);if(e)d.append(el('i','⚒ '+e[1]))}return d}
+function hud(){
+ const t=theme().key,chips=[];
+ const chip=(k,txt,label,fn)=>{const b=el('button',null,'chip');b.append(icon(k));if(txt!=='')b.append(el('span',txt));b.setAttribute('aria-label',label);b.onclick=fn;chips.push(b)};
+ for(const [k,name,flag] of RES){const v=res()[k]||0;if(v)chip(k,flag?'':v,name+(flag?' activada':': '+v),()=>tab('counters'))}
+ if(S.emblem&&EMBLEMS[t])chip(EMBLEMS[t][0],'','Emblema '+EMBLEMS[t][1],showEmblem);
+ $('chips').replaceChildren(...chips);
+ const f=$('feat'),gear=t==='ardillas'||t==='enanos';
+ f.hidden=!(gear||EMBLEMS[t]);f.textContent=gear?'⚒ Equipo':'✦ Emblema';f.onclick=gear?showGear:showEmblem;
+ $('hud').hidden=f.hidden&&!chips.length;$('stage').classList.toggle('pad',!$('hud').hidden);
+}
+function showEmblem(){const [k,name]=EMBLEMS[theme().key];$('emblemtitle').textContent=(S.emblem?'✦ ':'')+name;$('emblemart').replaceChildren(medal(k),el('p','Emblema mítico','cz kind'),richText(EMBLEMS[theme().key][2]),el('p','Solo puedes tener una copia de este emblema a la vez.','note'));
+ $('emblemget').textContent=S.emblem?'Quitar emblema':'He ganado este emblema';
+ $('emblemget').onclick=()=>{S.emblem=!S.emblem;save();$('emblem').close();show()};
+ if(!$('emblem').open)$('emblem').showModal()}
+function richText(t){const p=el('p');for(const part of t.split(/(\{\w+\})/)){const m=part.match(/^\{(\w+)\}$/);p.append(m?icon(m[1]):part)}return p}
+function gearRows(){
+ const pages=doc&&book()?pagesOf(spreadOf(book().page)).filter(Boolean):[];
+ $('gearlist').replaceChildren(...EQUIP.map(([k,name,pow,cost,text])=>{
+  const row=el('div',null,'eq'),pic=medal(k),body=el('div'),stats=el('div',null,'stats'),btns=el('div',null,'two');
+  const c=el('span','Coste ');cost.length?cost.forEach(x=>c.append(icon(x))):c.append('—');
+  stats.append(el('span','Poder '+pow),c);
+  for(const n of pages){const on=gearOn(n).includes(k),b=el('button',(on?'✓ Pág. ':'Equipar pág. ')+n,on?'on':'');
+   b.onclick=()=>{S.equip=S.equip||{};const a=gearOn(n).filter(x=>x!==k);if(!on)a.push(k);a.length?S.equip[n]=a:delete S.equip[n];save();gearRows();show()};btns.append(b)}
+  body.append(el('h3',name),stats,richText(text),btns);row.append(pic,body);return row}));
+}
+function showGear(){gearRows();$('gearbox').showModal();$('gearbox').scrollTop=0}
+function resources(){$('res5').replaceChildren(...RES.map(([k,name,flag])=>{
+ const row=el('div',null,'row'),l=el('span',null,'lbl'),v=res()[k]||0;l.append(icon(k),name);row.append(l);
+ const set=x=>{res()[k]=x;save();resources()};
+ const b=(t,label,fn,c)=>{const e=el('button',t,c);e.type='button';if(label)e.setAttribute('aria-label',label+' '+name);e.onclick=fn;return e};
+ if(flag){const sw=b(v?'Activada':'Desactivada','',()=>set(v?0:1),'sw'+(v?' on':''));sw.setAttribute('aria-pressed',!!v);row.append(sw)}
+ else row.append(b('−','Restar',()=>set(Math.max(0,v-1))),el('output',v),b('+','Sumar',()=>set(v+1)));
+ return row}))}
 function ribbons(n){const d=el('div',null,'ribbons');MARKS.forEach(([name,col],i)=>{const c=count(n,i);if(!c)return;const r=el('i',name+(c>1?' ×'+c:''));r.style.setProperty('--c',col);d.append(r)});return d}
 async function show(){
- const has=!!(doc&&book());
+ const has=!!(doc&&book());hud();
  $('empty').hidden=has;for(const e of [$('stage'),document.querySelector('.marks'),document.querySelector('.nav')])e.hidden=!has;
  marklist();if(!has||document.querySelector('[data-page=book]').hidden)return;
  const s=spreadOf(book().page),[l,r]=pagesOf(s),box=$('stage').getBoundingClientRect();
- let w=Math.floor(Math.min((box.width-14)/2,(box.height-14)*ratio));if(w<20)return;
+ let w=Math.floor(Math.min((box.width-14)/2,(box.height-14-($('hud').hidden?0:16))*ratio));if(w<20)return;
  const h=Math.round(w/ratio),me=++token,px=Math.min(1100,Math.round(w*(devicePixelRatio||1)*1.2));
  $('jump').textContent=[l,r].filter(Boolean).join(' – ')+' de '+doc.numPages;
  $('prev').disabled=!s;$('next').disabled=s>=spreadOf(doc.numPages);
@@ -266,8 +352,8 @@ async function show(){
   leaf.style.width=w+'px';leaf.style.height=h+'px';leaf.classList.toggle('empty',!n);leaf.dataset.n=n;
   btn.disabled=!n;btn.style.visibility=n?'':'hidden';btn.textContent='🔖 Pág. '+n;btn.classList.toggle('on',!!(book().marks[n]||[]).length);
   if(leaf.dataset.shown!==n+'@'+px){leaf.replaceChildren();leaf.dataset.shown=''}
-  else leaf.querySelector('.ribbons')?.remove();
-  if(n)leaf.append(ribbons(n));
+  else leaf.querySelectorAll('.ribbons,.gear').forEach(x=>x.remove());
+  if(n)leaf.append(ribbons(n),gearBadges(n));
  }
  for(const [leaf,n] of [[$('left'),l],[$('right'),r]]){if(!n||leaf.dataset.shown===n+'@'+px)continue;
   const c=await draw(n,px);if(me!==token)return;leaf.querySelector('canvas')?.remove();leaf.prepend(c);leaf.dataset.shown=n+'@'+px}
@@ -321,7 +407,7 @@ $('addc').onsubmit=e=>{e.preventDefault();S.counters.push({n:$('cname').value.tr
 function ask(title,text,ok,fn){$('asktitle').textContent=title;$('asktext').textContent=text;
  const y=el('button',ok,'gold'),n=el('button','Cancelar');y.onclick=()=>{$('ask').close();fn()};n.onclick=()=>$('ask').close();$('askbtns').replaceChildren(y,...(fn?[n]:[]));if(!fn)y.onclick=()=>$('ask').close();$('ask').showModal()}
 const tell=(t,x)=>ask(t,x,'Vale');
-$('newgame').onclick=()=>{ask('Nueva partida','Vidas a 20, contadores a 0 y sin marcapáginas.','Empezar',()=>{S.life=20;S.counters.forEach(c=>c.v=0);S.marks={};S.page=1;save();life();counters();show()});
+$('newgame').onclick=()=>{ask('Nueva partida','Vidas a 20, contadores a 0 y sin marcapáginas, equipo ni emblema.','Empezar',()=>{S.life=20;S.counters.forEach(c=>c.v=0);S.marks={};S.equip={};S.res={};S.emblem=false;S.page=1;save();life();counters();resources();show()});
  if(book()&&!remote){const c=el('button','Cambiar el PDF');c.onclick=()=>{$('ask').close();$('file').click()};$('askbtns').append(c)}};
 
 /* libro */
@@ -403,7 +489,7 @@ animBtn();
 addEventListener('resize',()=>{size();restart()});
 size();applyTheme();
 
-life();counters();tab('book');
+life();counters();resources();tab('book');
 if(CFG.titulo)document.title=CFG.titulo;
 if(CFG.pdf||book())loadBook();
 </script>
